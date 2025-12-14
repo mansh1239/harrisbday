@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffe5e5;
+  overflow: hidden;
+  font-family: 'Arial', sans-serif;
+}
+#cake-container {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+#cake {
+  width: 250px;
+  transition: opacity 1.5s;
+}
+.flame {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35px;
+  animation: flicker 0.2s infinite alternate;
+}
+@keyframes flicker {
+  0% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+  50% { transform: translateX(-50%) scaleY(1.2); opacity: 0.8; }
+  100% { transform: translateX(-50%) scaleY(0.9); opacity: 1; }
+}
+#blow-btn {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 25px;
+  font-size: 18px;
+  cursor: pointer;
+  border: none;
+  background: #ff0066;
+  color: white;
+  border-radius: 5px;
+  z-index: 5;
+}
+.smoke {
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(200,200,200,0.5);
+  animation: smokeRise 2s forwards;
+  z-index: 4;
+}
+@keyframes smokeRise {
+  0% { transform: translateX(-50%) translateY(0) scale(0.5); opacity: 0.7; }
+  100% { transform: translateX(-50%) translateY(-150px) scale(1.5); opacity: 0; }
+}
+.photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 1s ease;
+  z-index: 3;
+}
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  animation: fall 3s linear forwards;
+  z-index: 2;
+}
+@keyframes fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+#final-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 15vw;
+  font-weight: bold;
+  color: blue;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 2s ease;
+  z-index: 6;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div id="cake-container">
+  <img id="cake" src="https://t4.ftcdn.net/jpg/16/71/84/93/360_F_1671849302_Kd1mOvrFv0rpBHikrMCIOsQpNUJzVxz2.jpg" alt="Cake">
+  <img src="https://purepng.com/public/uploads/large/candle-flame-pmu.png" class="flame" id="flame">
+</div>
+<button id="blow-btn">Blow</button>
+<div id="final-text">Happy Bday Ji</div>
+
+<audio id="bg-music" preload="auto">
+  <source src="birthday-music.mp3" type="audio/mpeg">
+  Your browser does not support the audio element.
+</audio>
+
+<script>
+const totalPhotos = 18;
+const photos = [];
+for(let i=1; i<=totalPhotos; i++){
+  // Assuming photos are in the same folder as the HTML file
+  photos.push(`photo${i}.jpeg`);
+}
+
+const cake = document.getElementById('cake');
+const flame = document.getElementById('flame');
+const blowBtn = document.getElementById('blow-btn');
+const music = document.getElementById('bg-music');
+const finalText = document.getElementById('final-text');
+
+blowBtn.addEventListener('click', () => {
+  flame.style.display = 'none';
+  
+  const smoke = document.createElement('div');
+  smoke.classList.add('smoke');
+  document.getElementById('cake-container').appendChild(smoke);
+  
+  cake.style.opacity = 0;
+  blowBtn.style.display = 'none';
+  
+  // Play the local music file (triggered by user click, so it should work)
+  music.play().catch(error => {
+    console.error("Music playback failed:", error);
+    alert("Music could not play. Check if 'birthday-music.mp3' is in the same folder and the file is not corrupted.");
+  });
+  
+  // Confetti
+  for(let i=0; i<100; i++){
+    const conf = document.createElement('div');
+    conf.classList.add('confetti');
+    conf.style.background = `hsl(${Math.random()*360},70%,50%)`;
+    conf.style.left = Math.random()*window.innerWidth + 'px';
+    conf.style.top = '0px';
+    conf.style.animationDuration = (2+Math.random()*3)+'s';
+    conf.style.animationDelay = Math.random()*0.5 + 's';
+    document.body.appendChild(conf);
+  }
+  
+  showSlideshow(0);
+});
+
+function showSlideshow(index){
+  if(index >= photos.length){
+    fadeOutPhotosAndShowText();
+    return;
+  }
+ 
+  const img = document.createElement('img');
+  img.src = photos[index];
+  img.classList.add('photo');
+  img.onerror = () => console.error(`Photo not found: ${photos[index]}`);
+  document.body.appendChild(img);
+ 
+  // Fade in
+  setTimeout(() => { img.style.opacity = 1; }, 100);
+  
+  // Hold then fade out and next
+  setTimeout(() => {
+    img.style.opacity = 0;
+    setTimeout(() => {
+      img.remove();
+      showSlideshow(index + 1);
+    }, 1000);
+  }, 900);
+}
+
+function fadeOutPhotosAndShowText(){
+  const photoElems = document.querySelectorAll('.photo');
+  photoElems.forEach(photo => {
+    photo.style.transition = 'opacity 2s ease';
+    photo.style.opacity = 0;
+  });
+  setTimeout(() => {
+    finalText.style.opacity = 1;
+  }, 2200);
+}
+</script>
+</body>
+</html>
